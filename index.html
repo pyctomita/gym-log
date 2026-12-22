@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ジム記録">
+<meta name="theme-color" content="#111418">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>ジム記録</title>
+<style>
+  :root { --bg:#111418; --card:#1c2128; --line:#2d333b; --text:#e6edf3; --sub:#8b949e; --accent:#3fb950; --warn:#d29922; --bad:#f85149; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system, "Hiragino Sans", sans-serif;
+         padding: calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 24px); }
+  header { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  .pill { font-size:12px; padding:3px 10px; border-radius:99px; background:var(--card); color:var(--sub); border:1px solid var(--line); }
+  .pill.ok { color:var(--accent); } .pill.wait { color:var(--warn); } .pill.err { color:var(--bad); }
+  button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  button:active { opacity:.6; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .chip.on { background:var(--accent); color:#04120a; border-color:var(--accent); font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .label { color:var(--sub); font-size:13px; }
+  .row { display:flex; align-items:center; gap:8px; margin:10px 0; }
+  .row .name { width:56px; color:var(--sub); }
+  .row input { flex:1; min-width:0; text-align:center; font-size:28px; font-weight:600; background:var(--bg); color:var(--text);
+               border:1px solid var(--line); border-radius:10px; padding:6px; }
+  .row button { width:64px; font-size:18px; padding:10px 0; }
+  .big { width:100%; font-size:20px; font-weight:700; padding:14px; background:var(--accent); color:#04120a; border:none; margin-top:4px; }
+  ul { list-style:none; margin:6px 0 0; padding:0; }
+  li { display:flex; align-items:center; padding:6px 0; border-top:1px solid var(--line); }
+  li span { flex:1; } li button { padding:2px 10px; color:var(--sub); }
+  .empty { color:var(--sub); font-size:14px; }
+  dialog { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:14px; width:min(92vw,480px); }
+  dialog label { display:block; margin:10px 0 4px; color:var(--sub); font-size:13px; }
+  dialog input, dialog textarea { width:100%; font:inherit; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px; }
+  dialog textarea { height:150px; }
+  .note { font-size:12px; color:var(--sub); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="today">ジム記録</h1>
+  <span id="sync" class="pill">…</span>
+  <button id="openSettings" aria-label="設定">⚙</button>
+</header>
+
+<div id="chips" class="chips"></div>
+
+<div class="card">
+  <div class="label" id="lastLabel">前回</div>
+  <div id="last" class="empty">まだ記録がありません</div>
+</div>
+
+<div class="card">
+  <div class="row"><span class="name">重量kg</span>
+    <button data-step="w:-1">−</button><input id="w" type="number" inputmode="decimal" step="0.5"><button data-step="w:1">＋</button></div>
+  <div class="row"><span class="name">回数</span>
+    <button data-step="r:-1">−</button><input id="r" type="number" inputmode="numeric"><button data-step="r:1">＋</button></div>
+  <button id="add" class="big">記録する</button>
+</div>
+
+<div class="card">
+  <div class="label">今日のセット</div>
+  <ul id="todayList"></ul>
+</div>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h3 style="margin:4px 0">設定</h3>
+    <label>GitHubのトークン(このスマホの中だけに保存)</label>
+    <input id="sToken" type="password" autocomplete="off">
+    <label>保存先のリポジトリ(例: 名前/リポジトリ)</label>
+    <input id="sRepo" autocomplete="off" autocapitalize="off">
+    <label>保存先のファイル</label>
+    <input id="sPath" autocomplete="off" autocapitalize="off">
+    <label>重量の＋−の幅(kg)</label>
+    <input id="sStep" type="number" inputmode="decimal" step="0.5">
+    <label>種目(1行に1つ。上から順に並びます)</label>
+    <textarea id="sEx"></textarea>
+    <p class="note">トークンはGitHubへの送信にだけ使い、ほかには送りません。</p>
+    <div style="display:flex; gap:8px; justify-content:flex-end">
+      <button value="cancel">閉じる</button>
+      <button id="saveSettings" value="save" style="background:var(--accent);color:#04120a;border:none">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
